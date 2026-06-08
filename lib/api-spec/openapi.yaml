@@ -3,20 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Smart Hospital Management System API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: patients
+    description: Patient management
+  - name: doctors
+    description: Doctor management
+  - name: appointments
+    description: Appointment management
+  - name: bills
+    description: Billing management
+  - name: ai
+    description: AI-powered features
+  - name: dashboard
+    description: Dashboard summary data
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,13 +35,658 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # ─── PATIENTS ───────────────────────────────────────────────────────────────
+  /patients:
+    get:
+      operationId: listPatients
+      tags: [patients]
+      summary: List all patients
+      parameters:
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: disease
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of patients
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Patient"
+    post:
+      operationId: createPatient
+      tags: [patients]
+      summary: Register a new patient
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientInput"
+      responses:
+        "201":
+          description: Patient created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+
+  /patients/{id}:
+    get:
+      operationId: getPatient
+      tags: [patients]
+      summary: Get a patient by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Patient found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+        "404":
+          description: Not found
+    patch:
+      operationId: updatePatient
+      tags: [patients]
+      summary: Update patient info
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PatientUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Patient"
+    delete:
+      operationId: deletePatient
+      tags: [patients]
+      summary: Delete a patient
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── DOCTORS ────────────────────────────────────────────────────────────────
+  /doctors:
+    get:
+      operationId: listDoctors
+      tags: [doctors]
+      summary: List all doctors
+      parameters:
+        - name: specialization
+          in: query
+          schema: { type: string }
+        - name: available
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of doctors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Doctor"
+    post:
+      operationId: createDoctor
+      tags: [doctors]
+      summary: Register a new doctor
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorInput"
+      responses:
+        "201":
+          description: Doctor created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+
+  /doctors/{id}:
+    get:
+      operationId: getDoctor
+      tags: [doctors]
+      summary: Get doctor by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Doctor found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+    patch:
+      operationId: updateDoctor
+      tags: [doctors]
+      summary: Update doctor info
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/DoctorUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Doctor"
+    delete:
+      operationId: deleteDoctor
+      tags: [doctors]
+      summary: Delete a doctor
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── APPOINTMENTS ────────────────────────────────────────────────────────────
+  /appointments:
+    get:
+      operationId: listAppointments
+      tags: [appointments]
+      summary: List all appointments
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [PENDING, CONFIRMED, CANCELLED]
+        - name: patientId
+          in: query
+          schema: { type: string }
+        - name: doctorId
+          in: query
+          schema: { type: string }
+      responses:
+        "200":
+          description: List of appointments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Appointment"
+    post:
+      operationId: createAppointment
+      tags: [appointments]
+      summary: Book a new appointment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentInput"
+      responses:
+        "201":
+          description: Appointment booked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+
+  /appointments/{id}:
+    get:
+      operationId: getAppointment
+      tags: [appointments]
+      summary: Get appointment by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Appointment found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    patch:
+      operationId: updateAppointment
+      tags: [appointments]
+      summary: Update appointment (confirm, cancel, reschedule)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AppointmentUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Appointment"
+    delete:
+      operationId: deleteAppointment
+      tags: [appointments]
+      summary: Delete appointment
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "204":
+          description: Deleted
+
+  # ─── BILLS ──────────────────────────────────────────────────────────────────
+  /bills:
+    get:
+      operationId: listBills
+      tags: [bills]
+      summary: List all bills
+      parameters:
+        - name: patientId
+          in: query
+          schema: { type: string }
+        - name: isPaid
+          in: query
+          schema: { type: boolean }
+      responses:
+        "200":
+          description: List of bills
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bill"
+    post:
+      operationId: createBill
+      tags: [bills]
+      summary: Create a bill
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillInput"
+      responses:
+        "201":
+          description: Bill created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+
+  /bills/{id}:
+    get:
+      operationId: getBill
+      tags: [bills]
+      summary: Get bill by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Bill found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+    patch:
+      operationId: updateBill
+      tags: [bills]
+      summary: Update bill (add charges, mark paid)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/BillUpdate"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bill"
+
+  # ─── AI FEATURES ────────────────────────────────────────────────────────────
+  /ai/symptom-check:
+    post:
+      operationId: checkSymptoms
+      tags: [ai]
+      summary: AI symptom checker — suggest possible disease and specialist
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SymptomInput"
+      responses:
+        "200":
+          description: AI assessment result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SymptomResult"
+
+  /ai/risk-score/{patientId}:
+    get:
+      operationId: getPatientRiskScore
+      tags: [ai]
+      summary: AI patient risk assessment score
+      parameters:
+        - name: patientId
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        "200":
+          description: Risk score
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RiskScore"
+
+  # ─── DASHBOARD ──────────────────────────────────────────────────────────────
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Dashboard stats (totals, breakdowns)
+      responses:
+        "200":
+          description: Summary stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/recent-activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Recent appointments and registrations
+      responses:
+        "200":
+          description: Recent activity items
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+# ─── SCHEMAS ─────────────────────────────────────────────────────────────────
 components:
   schemas:
     HealthStatus:
       type: object
+      required: [status]
+      properties:
+        status: { type: string }
+
+    # PATIENT
+    Patient:
+      type: object
+      required: [id, name, age, phone, disease, bloodGroup, admissionDate, status]
+      properties:
+        id:            { type: string }
+        name:          { type: string }
+        age:           { type: integer }
+        phone:         { type: string }
+        disease:       { type: string }
+        bloodGroup:    { type: string }
+        admissionDate: { type: string }
+        status:
+          type: string
+          enum: [ADMITTED, DISCHARGED, OUTPATIENT]
+        assignedDoctorId: { type: ["string", "null"] }
+        notes:         { type: ["string", "null"] }
+
+    PatientInput:
+      type: object
+      required: [name, age, phone, disease, bloodGroup]
+      properties:
+        name:             { type: string }
+        age:              { type: integer }
+        phone:            { type: string }
+        disease:          { type: string }
+        bloodGroup:       { type: string }
+        assignedDoctorId: { type: ["string", "null"] }
+        notes:            { type: ["string", "null"] }
+
+    PatientUpdate:
+      type: object
+      properties:
+        name:             { type: string }
+        age:              { type: integer }
+        phone:            { type: string }
+        disease:          { type: string }
+        bloodGroup:       { type: string }
+        status:
+          type: string
+          enum: [ADMITTED, DISCHARGED, OUTPATIENT]
+        assignedDoctorId: { type: ["string", "null"] }
+        notes:            { type: ["string", "null"] }
+
+    # DOCTOR
+    Doctor:
+      type: object
+      required: [id, name, age, phone, department, specialization, consultationFee, available, salary]
+      properties:
+        id:               { type: string }
+        name:             { type: string }
+        age:              { type: integer }
+        phone:            { type: string }
+        department:       { type: string }
+        specialization:   { type: string }
+        consultationFee:  { type: number }
+        salary:           { type: number }
+        available:        { type: boolean }
+
+    DoctorInput:
+      type: object
+      required: [name, age, phone, department, specialization, consultationFee, salary]
+      properties:
+        name:            { type: string }
+        age:             { type: integer }
+        phone:           { type: string }
+        department:      { type: string }
+        specialization:  { type: string }
+        consultationFee: { type: number }
+        salary:          { type: number }
+        available:       { type: boolean }
+
+    DoctorUpdate:
+      type: object
+      properties:
+        name:            { type: string }
+        age:             { type: integer }
+        phone:           { type: string }
+        department:      { type: string }
+        specialization:  { type: string }
+        consultationFee: { type: number }
+        salary:          { type: number }
+        available:       { type: boolean }
+
+    # APPOINTMENT
+    Appointment:
+      type: object
+      required: [id, patientId, patientName, doctorId, doctorName, date, time, reason, status]
+      properties:
+        id:          { type: string }
+        patientId:   { type: string }
+        patientName: { type: string }
+        doctorId:    { type: string }
+        doctorName:  { type: string }
+        date:        { type: string }
+        time:        { type: string }
+        reason:      { type: string }
+        status:
+          type: string
+          enum: [PENDING, CONFIRMED, CANCELLED]
+
+    AppointmentInput:
+      type: object
+      required: [patientId, doctorId, date, time, reason]
+      properties:
+        patientId: { type: string }
+        doctorId:  { type: string }
+        date:      { type: string }
+        time:      { type: string }
+        reason:    { type: string }
+
+    AppointmentUpdate:
+      type: object
       properties:
         status:
           type: string
-      required:
-        - status
+          enum: [PENDING, CONFIRMED, CANCELLED]
+        date: { type: string }
+        time: { type: string }
 
+    # BILL
+    Bill:
+      type: object
+      required: [id, patientId, patientName, consultationFee, medicineCost, otherCharges, total, isPaid]
+      properties:
+        id:              { type: string }
+        patientId:       { type: string }
+        patientName:     { type: string }
+        consultationFee: { type: number }
+        medicineCost:    { type: number }
+        otherCharges:    { type: number }
+        total:           { type: number }
+        isPaid:          { type: boolean }
+
+    BillInput:
+      type: object
+      required: [patientId, consultationFee]
+      properties:
+        patientId:       { type: string }
+        consultationFee: { type: number }
+        medicineCost:    { type: number }
+        otherCharges:    { type: number }
+
+    BillUpdate:
+      type: object
+      properties:
+        medicineCost: { type: number }
+        otherCharges: { type: number }
+        isPaid:       { type: boolean }
+
+    # AI
+    SymptomInput:
+      type: object
+      required: [symptoms]
+      properties:
+        symptoms:
+          type: array
+          items: { type: string }
+
+    SymptomResult:
+      type: object
+      required: [possibleDiseases, recommendedSpecialist, urgencyLevel, advice]
+      properties:
+        possibleDiseases:
+          type: array
+          items: { type: string }
+        recommendedSpecialist: { type: string }
+        urgencyLevel:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, EMERGENCY]
+        advice:                { type: string }
+        confidenceScore:       { type: number }
+
+    RiskScore:
+      type: object
+      required: [patientId, riskLevel, score, factors, recommendation]
+      properties:
+        patientId:      { type: string }
+        riskLevel:
+          type: string
+          enum: [LOW, MEDIUM, HIGH, CRITICAL]
+        score:          { type: integer }
+        factors:
+          type: array
+          items: { type: string }
+        recommendation: { type: string }
+
+    # DASHBOARD
+    DashboardSummary:
+      type: object
+      required: [totalPatients, totalDoctors, totalAppointments, pendingAppointments, unpaidBills, totalRevenue, patientsByStatus, appointmentsByStatus]
+      properties:
+        totalPatients:         { type: integer }
+        totalDoctors:          { type: integer }
+        totalAppointments:     { type: integer }
+        pendingAppointments:   { type: integer }
+        unpaidBills:           { type: integer }
+        totalRevenue:          { type: number }
+        patientsByStatus:
+          type: object
+          additionalProperties: { type: integer }
+        appointmentsByStatus:
+          type: object
+          additionalProperties: { type: integer }
+
+    ActivityItem:
+      type: object
+      required: [id, type, description, timestamp]
+      properties:
+        id:          { type: string }
+        type:
+          type: string
+          enum: [PATIENT_REGISTERED, APPOINTMENT_BOOKED, APPOINTMENT_CONFIRMED, APPOINTMENT_CANCELLED, BILL_PAID]
+        description: { type: string }
+        timestamp:   { type: string }

@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Smart Hospital System"
+version = "1.0.0"
+id = "artifacts/hospital-ui"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 25800
+
+[services.development]
+run = "pnpm --filter @workspace/hospital-ui run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/hospital-ui", "run", "build" ]
+publicDir = "artifacts/hospital-ui/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "25800"
+BASE_PATH = "/"
