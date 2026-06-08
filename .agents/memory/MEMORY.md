@@ -1,0 +1,2 @@
+- [Java backend setup](java-backend.md) — Java fat JAR at artifacts/hospital-java; must rebuild after code changes before restarting workflow
+- [API server routing](api-routing.md) — api-server artifact.toml dev run command points to absolute JAR path; runs from artifact dir so relative paths break

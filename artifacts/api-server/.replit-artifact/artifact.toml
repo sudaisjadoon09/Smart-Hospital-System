@@ -10,7 +10,7 @@ name = "API Server"
 paths = ["/api"]
 
 [services.development]
-run = "PORT=8080 python /home/runner/workspace/artifacts/hospital-api/app.py"
+run = "PORT=8080 java -jar /home/runner/workspace/artifacts/hospital-java/target/hospital-api.jar"
 
 [services.env]
 PORT = "8080"

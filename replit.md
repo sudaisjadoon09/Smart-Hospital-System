@@ -1,45 +1,66 @@
-# [Project name]
+# Smart Hospital Management System
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A full-stack smart hospital management system. Java backend with OOP classes, REST API, and AI features. React + Vite frontend for the professional GUI.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- **Backend (Java)**: Built with Maven — `cd artifacts/hospital-java && mvn -q package -DskipTests && java -jar target/hospital-api.jar`
+- **Frontend (React)**: `pnpm --filter @workspace/hospital-ui run dev`
+- The `artifacts/api-server: API Server` workflow runs the Java JAR on port 8080
+- The `artifacts/hospital-ui: web` workflow runs the React frontend on port 25800
 
 ## Stack
 
-- pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- **Backend**: Java 17 (GraalVM), built-in `HttpServer`, Gson for JSON, Maven (Shade Plugin for fat JAR)
+- **Frontend**: React + Vite + TypeScript, TanStack Query, Wouter (routing)
+- **API Client**: Orval codegen from OpenAPI spec → React Query hooks in `lib/api-client-react`
+- **No external DB**: data stored in-memory in the Hospital Singleton (resets on restart)
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/hospital-java/` — Java backend (OOP classes, AI, HTTP server)
+  - `src/main/java/hospital/model/` — OOP model classes (Person, Staff, Doctor, Nurse, Patient, Appointment, Bill, MedicalRecord)
+  - `src/main/java/hospital/Hospital.java` — Singleton data store
+  - `src/main/java/hospital/ai/` — AI features (SymptomChecker, RiskScorer)
+  - `src/main/java/hospital/server/` — HTTP server + route handlers
+  - `target/hospital-api.jar` — compiled fat JAR (gitignored)
+- `artifacts/hospital-ui/` — React frontend
+- `lib/api-spec/openapi.yaml` — API contract (source of truth)
+- `lib/api-client-react/src/generated/` — generated hooks (do not edit)
+
+## OOP Concepts Demonstrated
+
+- **Encapsulation**: Private fields + getters/setters in all model classes
+- **Inheritance**: `Person → Staff → Doctor` and `Person → Staff → Nurse`
+- **Polymorphism**: `showInfo()` overridden in Patient, Doctor, Nurse
+- **Abstraction**: `Person` and `Staff` are abstract classes
+- **Singleton Pattern**: `Hospital.getInstance()` — only one hospital object exists
+
+## AI Features
+
+- **Symptom Checker** (`SymptomChecker.java`): Rule-based expert system — maps symptoms to possible diseases + specialist recommendations
+- **Risk Scorer** (`RiskScorer.java`): Weighted scoring model — computes patient risk (LOW/MEDIUM/HIGH/CRITICAL) based on age, disease, and status
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
-
-## User preferences
-
-_Populate as you build — explicit user instructions worth remembering across sessions._
+- Backend is pure Java with no framework — uses `com.sun.net.httpserver.HttpServer` (built-in, beginner-friendly)
+- Gson serializes `toMap()` results from each model class (not direct field access) for controlled JSON output
+- API routes are registered as context paths on the HttpServer; handlers parse path params manually
+- Maven Shade Plugin builds a fat JAR so no classpath management needed at runtime
+- After any Java code change, must rebuild: `cd artifacts/hospital-java && mvn -q package -DskipTests`
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- **After editing Java files**: Must rebuild the JAR with `mvn -q package -DskipTests` then restart the `API Server` workflow
+- **Data is in-memory**: Restarting the Java server resets all data to sample data
+- `pnpm --filter @workspace/api-spec run codegen` regenerates the frontend API hooks from the OpenAPI spec
 
-## Pointers
+## User preferences
 
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- Java is the primary backend language (student OOP project)
+- Backend and frontend kept strictly separate
+- Code comments explaining OOP concepts for learning purposes
+
+## Product
+
+Hospital admin dashboard. Manage patients, doctors, appointments, and bills. AI symptom checker and patient risk assessment. Real-time dashboard with stats.
